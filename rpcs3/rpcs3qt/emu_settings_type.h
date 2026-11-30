@@ -47,13 +47,17 @@ enum class emu_settings_type
 	AccuratePPUNJ,
 	AccuratePPUVNAN,
 	AccuratePPUFPCC,
+	AccuratePPUVEST,
 	MaxPreemptCount,
 	SPUProfiler,
 	DisableSpinOptimization,
 	EnabledSPUEventsBusyLoop,
 	PPUReservationPriorityOverSPUs,
+	AccurateSpuReservations,
+	SPUMmioDelay,
+	PPUEventWakeUpDelay,
 
-	// Graphics
+	// Video
 	Renderer,
 	Resolution,
 	AspectRatio,
@@ -84,6 +88,7 @@ enum class emu_settings_type
 	ShaderPrecisionQuality,
 	StereoRenderEnabled,
 	StereoRenderMode,
+	OpenXRRenderMode,
 	ScreenSize,
 	AnisotropicFilterOverride,
 	TextureLodBias,
@@ -114,6 +119,8 @@ enum class emu_settings_type
 	DisableHWBlending,
 	DisableHWTexelRemapping,
 	DisableBlitEngineScaling,
+	RenderNativeInterface,
+	UseQtOsk,
 
 	// Anaglyph Matrix
 	CustomAnaglyphMatrixLeft,
@@ -178,6 +185,7 @@ enum class emu_settings_type
 	Buzz,
 	Turntable,
 	GHLtar,
+	USIO,
 	MidiDevices,
 	SDLMappings,
 	MouseBasedGyro,
@@ -193,7 +201,6 @@ enum class emu_settings_type
 	PreventDisplaySleep,
 	ShowTrophyPopups,
 	ShowRpcnPopups,
-	UseNativeInterface,
 	UseRecursiveScan,
 	ShowShaderCompilationHint,
 	ShowPPUCompilationHint,
@@ -227,12 +234,16 @@ enum class emu_settings_type
 	DateFormat,
 	TimeFormat,
 	ConsoleTimeOffset,
+	HDDModelName,
+	HDDSerialNumber,
 
 	// VFS
 	EnableHostRoot,
 	EmptyHdd0Tmp,
 	LimitCacheSize,
 	MaximumCacheSize,
+	EmulateHddSpeed,
+	EmulateBdvdSpeed,
 
 	// Log
 	Log,

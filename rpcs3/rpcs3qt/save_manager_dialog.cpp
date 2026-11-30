@@ -532,9 +532,6 @@ void save_manager_dialog::UpdateIcons()
 	}
 }
 
-/**
-* Copied method to do sort from save_data_list_dialog
-*/
 void save_manager_dialog::OnSort(int logicalIndex)
 {
 	if (logicalIndex >= 0)
@@ -763,7 +760,7 @@ void save_manager_dialog::text_changed(const QString& text)
 		if (is_hidden != hide)
 		{
 			m_list->setRowHidden(i, hide);
-			new_row_visible = !hide;
+			new_row_visible |= !hide;
 		}
 	}
 

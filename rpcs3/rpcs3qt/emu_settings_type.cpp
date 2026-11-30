@@ -19,7 +19,7 @@ cfg_location get_cfg_location(const cfg::_base& leaf)
 
 const std::map<emu_settings_type, cfg_location> settings_location =
 {
-	// Core Tab
+	// Core
 	{ emu_settings_type::PPUDecoder,                 get_cfg_location(local_cfg.core.ppu_decoder) },
 	{ emu_settings_type::SPUDecoder,                 get_cfg_location(local_cfg.core.spu_decoder) },
 	{ emu_settings_type::HookStaticFuncs,            get_cfg_location(local_cfg.core.hook_functions) },
@@ -53,13 +53,18 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::AccuratePPUNJ,              get_cfg_location(local_cfg.core.ppu_use_nj_bit) },
 	{ emu_settings_type::AccuratePPUVNAN,            get_cfg_location(local_cfg.core.ppu_set_vnan) },
 	{ emu_settings_type::AccuratePPUFPCC,            get_cfg_location(local_cfg.core.ppu_set_fpcc) },
+	{ emu_settings_type::AccuratePPUVEST,            get_cfg_location(local_cfg.core.ppu_set_vest) },
 	{ emu_settings_type::MaxPreemptCount,            get_cfg_location(local_cfg.core.max_cpu_preempt_count_per_frame) },
 	{ emu_settings_type::SPUProfiler,                get_cfg_location(local_cfg.core.spu_prof) },
 	{ emu_settings_type::DisableSpinOptimization,    get_cfg_location(local_cfg.core.spu_getllar_spin_optimization_disabled) },
 	{ emu_settings_type::EnabledSPUEventsBusyLoop,   get_cfg_location(local_cfg.core.spu_reservation_busy_waiting_enabled) },
 	{ emu_settings_type::PPUReservationPriorityOverSPUs, get_cfg_location(local_cfg.core.ppu_reservation_priority_over_spu) },
+	{ emu_settings_type::AccurateSpuReservations,    get_cfg_location(local_cfg.core.spu_accurate_reservations) },
+	{ emu_settings_type::AccurateSpuReservations,    get_cfg_location(local_cfg.core.spu_accurate_reservations) },
+	{ emu_settings_type::SPUMmioDelay,               get_cfg_location(local_cfg.core.spu_mmio_delay_enabled) },
+	{ emu_settings_type::PPUEventWakeUpDelay,        get_cfg_location(local_cfg.core.ppu_event_wakeup_delay) },
 
-	// Graphics Tab
+	// Video
 	{ emu_settings_type::Renderer,                   get_cfg_location(local_cfg.video.renderer) },
 	{ emu_settings_type::Resolution,                 get_cfg_location(local_cfg.video.resolution) },
 	{ emu_settings_type::AspectRatio,                get_cfg_location(local_cfg.video.aspect_ratio) },
@@ -87,6 +92,7 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::EmulateDepthCompare,        get_cfg_location(local_cfg.video.emulate_depth_compare) },
 	{ emu_settings_type::StereoRenderEnabled,        get_cfg_location(local_cfg.video.stereo_enabled) },
 	{ emu_settings_type::StereoRenderMode,           get_cfg_location(local_cfg.video.stereo_render_mode) },
+	{ emu_settings_type::OpenXRRenderMode,           get_cfg_location(local_cfg.video.openxr_rendering) },
 	{ emu_settings_type::ScreenSize,                 get_cfg_location(local_cfg.video.screen_size) },
 	{ emu_settings_type::StrictTextureFlushing,      get_cfg_location(local_cfg.video.strict_texture_flushing) },
 	{ emu_settings_type::ForceCPUBlitEmulation,      get_cfg_location(local_cfg.video.force_cpu_blit_processing) },
@@ -115,6 +121,8 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::DisableHWTexelRemapping,    get_cfg_location(local_cfg.video.disable_hardware_blending) },
 	{ emu_settings_type::FsrSharpeningStrength,      get_cfg_location(local_cfg.video.rcas_sharpening_intensity) },
 	{ emu_settings_type::DisableBlitEngineScaling,   get_cfg_location(local_cfg.video.disable_blit_engine_upscaling) },
+	{ emu_settings_type::RenderNativeInterface,      get_cfg_location(local_cfg.video.ui.render_native_interface) },
+	{ emu_settings_type::UseQtOsk,                   get_cfg_location(local_cfg.video.ui.use_qt_osk) },
 
 	// Vulkan
 	{ emu_settings_type::VulkanAdapter,                    get_cfg_location(local_cfg.video.vk.adapter) },
@@ -186,6 +194,7 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::Buzz,                    get_cfg_location(local_cfg.io.buzz) },
 	{ emu_settings_type::Turntable,               get_cfg_location(local_cfg.io.turntable) },
 	{ emu_settings_type::GHLtar,                  get_cfg_location(local_cfg.io.ghltar) },
+	{ emu_settings_type::USIO,                    get_cfg_location(local_cfg.io.usio_mode) },
 	{ emu_settings_type::MidiDevices,             get_cfg_location(local_cfg.io.midi_devices) },
 	{ emu_settings_type::SDLMappings,             get_cfg_location(local_cfg.io.load_sdl_mappings) },
 	{ emu_settings_type::MouseBasedGyro,          get_cfg_location(local_cfg.io.mouse_based_gyro_enabled) },
@@ -201,7 +210,6 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::PreventDisplaySleep,             get_cfg_location(local_cfg.misc.prevent_display_sleep) },
 	{ emu_settings_type::ShowTrophyPopups,                get_cfg_location(local_cfg.misc.show_trophy_popups) },
 	{ emu_settings_type::ShowRpcnPopups,                  get_cfg_location(local_cfg.misc.show_rpcn_popups) },
-	{ emu_settings_type::UseNativeInterface,              get_cfg_location(local_cfg.misc.use_native_interface) },
 	{ emu_settings_type::UseRecursiveScan,                get_cfg_location(local_cfg.misc.use_recursive_scan) },
 	{ emu_settings_type::ShowShaderCompilationHint,       get_cfg_location(local_cfg.misc.show_shader_compilation_hint) },
 	{ emu_settings_type::ShowPPUCompilationHint,          get_cfg_location(local_cfg.misc.show_ppu_compilation_hint) },
@@ -236,11 +244,15 @@ const std::map<emu_settings_type, cfg_location> settings_location =
 	{ emu_settings_type::DateFormat,            get_cfg_location(local_cfg.sys.date_fmt) },
 	{ emu_settings_type::TimeFormat,            get_cfg_location(local_cfg.sys.time_fmt) },
 	{ emu_settings_type::ConsoleTimeOffset,     get_cfg_location(local_cfg.sys.console_time_offset) },
+	{ emu_settings_type::HDDModelName,          get_cfg_location(local_cfg.sys.hdd_model) },
+	{ emu_settings_type::HDDSerialNumber,       get_cfg_location(local_cfg.sys.hdd_serial) },
 
 	{ emu_settings_type::EnableHostRoot,        get_cfg_location(local_cfg.vfs.host_root) },
 	{ emu_settings_type::EmptyHdd0Tmp,          get_cfg_location(local_cfg.vfs.empty_hdd0_tmp) },
 	{ emu_settings_type::LimitCacheSize,        get_cfg_location(local_cfg.vfs.limit_cache_size) },
 	{ emu_settings_type::MaximumCacheSize,      get_cfg_location(local_cfg.vfs.cache_max_size) },
+	{ emu_settings_type::EmulateHddSpeed,       get_cfg_location(local_cfg.vfs.emulate_hdd_speed) },
+	{ emu_settings_type::EmulateBdvdSpeed,      get_cfg_location(local_cfg.vfs.emulate_bdvd_speed) },
 
 	// Savestates
 	{ emu_settings_type::SuspendEmulationSavestateMode,       get_cfg_location(local_cfg.savestate.suspend_emu) },

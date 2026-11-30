@@ -1,5 +1,11 @@
 #include "atomic.hpp"
 
+#if defined(ARCH_ARM64) && (defined(__linux__) || defined(_WIN32)) && !defined(ARM_FEATURE_LSE2)
+#include "sysinfo.hpp"
+
+const bool utils::g_atomic_lse2 = utils::has_lse2();
+#endif
+
 #if defined(__linux__) || defined(__APPLE__)
 #define USE_FUTEX
 #elif !defined(_WIN32)
@@ -34,9 +40,12 @@ static bool has_waitv()
 	static const bool s_has_waitv = []
 	{
 #ifndef ANDROID
+		// Clear errno in order to inspect it later
+		errno = 0;
+
 		// FIXME: it produces SIGSYS signal
 		syscall(SYS_futex_waitv, 0, 0, 0, 0, 0);
-		return errno != ENOSYS;
+		return errno != ENOSYS && errno != EPERM;
 #endif
 		return false;
 	}();

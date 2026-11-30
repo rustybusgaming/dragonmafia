@@ -81,17 +81,17 @@ namespace glsl
 			switch (f)
 			{
 			case COMPARE::SEQ:
-				return fmt::format("CMP_FIXUP(%s) == CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s == %s", Op0, Op1);
 			case COMPARE::SGE:
-				return fmt::format("CMP_FIXUP(%s) >= CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s >= %s", Op0, Op1);
 			case COMPARE::SGT:
-				return fmt::format("CMP_FIXUP(%s) > CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s > %s", Op0, Op1);
 			case COMPARE::SLE:
-				return fmt::format("CMP_FIXUP(%s) <= CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s <= %s", Op0, Op1);
 			case COMPARE::SLT:
-				return fmt::format("CMP_FIXUP(%s) < CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s < %s", Op0, Op1);
 			case COMPARE::SNE:
-				return fmt::format("CMP_FIXUP(%s) != CMP_FIXUP(%s)", Op0, Op1);
+				return fmt::format("%s != %s", Op0, Op1);
 			}
 		}
 		else
@@ -99,18 +99,39 @@ namespace glsl
 			switch (f)
 			{
 			case COMPARE::SEQ:
-				return fmt::format("equal(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("equal(%s, %s)", Op0, Op1);
 			case COMPARE::SGE:
-				return fmt::format("greaterThanEqual(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("greaterThanEqual(%s, %s)", Op0, Op1);
 			case COMPARE::SGT:
-				return fmt::format("greaterThan(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("greaterThan(%s, %s)", Op0, Op1);
 			case COMPARE::SLE:
-				return fmt::format("lessThanEqual(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("lessThanEqual(%s, %s)", Op0, Op1);
 			case COMPARE::SLT:
-				return fmt::format("lessThan(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("lessThan(%s, %s)", Op0, Op1);
 			case COMPARE::SNE:
-				return fmt::format("notEqual(CMP_FIXUP(%s), CMP_FIXUP(%s))", Op0, Op1);
+				return fmt::format("notEqual(%s, %s)", Op0, Op1);
 			}
+		}
+
+		fmt::throw_exception("Unknown compare function");
+	}
+
+	std::string compareFunctionAlias(COMPARE f, std::string_view Op0, std::string_view Op1)
+	{
+		switch (f)
+		{
+		case COMPARE::SEQ:
+			return fmt::format("_builtin_seq(%s, %s)", Op0, Op1);
+		case COMPARE::SGE:
+			return fmt::format("_builtin_sge(%s, %s)", Op0, Op1);
+		case COMPARE::SGT:
+			return fmt::format("_builtin_sgt(%s, %s)", Op0, Op1);
+		case COMPARE::SLE:
+			return fmt::format("_builtin_sle(%s, %s)", Op0, Op1);
+		case COMPARE::SLT:
+			return fmt::format("_builtin_slt(%s, %s)", Op0, Op1);
+		case COMPARE::SNE:
+			return fmt::format("_builtin_sne(%s, %s)", Op0, Op1);
 		}
 
 		fmt::throw_exception("Unknown compare function");
@@ -170,13 +191,16 @@ namespace glsl
 			;
 	}
 
+	void insert_fragment_epilogue(std::ostream& OS, const shader_properties& /*props*/)
+	{
+		OS <<
+			#include "GLSLSnippets/RSXProg/RSXFragmentEpilogue.glsl"
+			;
+	}
+
 	void insert_glsl_legacy_function(std::ostream& OS, const shader_properties& props)
 	{
 		std::vector<std::string_view> enabled_options;
-		if (props.low_precision_tests)
-		{
-			enabled_options.push_back("_GPU_LOW_PRECISION_COMPARE");
-		}
 
 		if (props.require_lit_emulation)
 		{
@@ -208,6 +232,7 @@ namespace glsl
 				{ "MSAA_SAMPLE_CTRL_LENGTH     ", rsx::ROP_control_bits::MSAA_SAMPLE_CTRL_NUM_BITS },
 				{ "FRAG_DEPTH_24_BIT           ", rsx::ROP_control_bits::FRAG_DEPTH_24_BIT },
 				{ "FRAG_DEPTH_FLOAT_BIT        ", rsx::ROP_control_bits::FRAG_DEPTH_FLOAT_BIT },
+				{ "DEPTH_CLAMP_ENABLE_BIT      ", rsx::ROP_control_bits::DEPTH_CLAMP_ENABLE_BIT },
 				{ "MRT_CHANNEL_REMAP_OFFSET    ", rsx::ROP_control_bits::MRT_CHANNEL_REMAP_OFFSET },
 				{ "MRT_CHANNEL_REMAP_LENGTH    ", rsx::ROP_control_bits::MRT_CHANNEL_REMAP_NUM_BITS },
 				{ "MRT_BLEND_TARGETS_OFFSET    ", rsx::ROP_control_bits::MRT_BLEND_TARGETS_OFFSET },
@@ -240,6 +265,11 @@ namespace glsl
 				enabled_options.push_back("_32_BIT_OUTPUT");
 			}
 
+			if (props.ROP_output_8bit)
+			{
+				enabled_options.push_back("_ENABLE_8BIT_FRAMEBUFFER");
+			}
+
 			if (props.ROP_sRGB_packing)
 			{
 				enabled_options.push_back("_ENABLE_FRAMEBUFFER_SRGB");
@@ -253,6 +283,11 @@ namespace glsl
 			if (props.ROP_output_rounding)
 			{
 				enabled_options.push_back("_ENABLE_ROP_OUTPUT_ROUNDING");
+			}
+
+			if (props.ROP_output_fp16_quantize)
+			{
+				enabled_options.push_back("_ENABLE_FP16_EXPORT_QUANTIZATION");
 			}
 
 			if (props.ROP_alpha_test)
@@ -273,6 +308,16 @@ namespace glsl
 			if (props.ROP_output_multisampled)
 			{
 				enabled_options.push_back("_ENABLE_ROP_OUTPUT_MULTISAMPLED");
+			}
+
+			if (props.ROP_emulate_depth_range)
+			{
+				enabled_options.push_back("_EMULATE_DEPTH_RANGE");
+			}
+
+			if (props.ROP_depth_export)
+			{
+				enabled_options.push_back("_ENABLE_DEPTH_EXPORT");
 			}
 		}
 
@@ -306,6 +351,11 @@ namespace glsl
 			if (props.require_instanced_render)
 			{
 				enabled_options.push_back("_ENABLE_INSTANCED_CONSTANTS");
+			}
+
+			if (props.emulate_depth_range)
+			{
+				enabled_options.push_back("_EMULATE_DEPTH_RANGE");
 			}
 
 			// Import vertex header
@@ -371,6 +421,12 @@ namespace glsl
 			});
 
 			enabled_options.push_back("_ENABLE_FOG_READ");
+		}
+
+		// Programs with the emulation bit always need the encoding, even if they were cached while the option was off
+		if (props.emulated_depth_storage || props.ROP_emulate_depth_range)
+		{
+			enabled_options.push_back("_EMULATED_DEPTH_STORAGE");
 		}
 
 		// Import fragment header

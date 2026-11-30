@@ -6,6 +6,8 @@
 #include "Emu/Cell/PPUModule.h"
 #include "Emu/Cell/timers.hpp"
 #include "Emu/Cell/Modules/cellMsgDialog.h"
+#include "Emu/RSX/Overlays/overlay_manager.h"
+#include "Emu/RSX/Overlays/overlay_trophy_notification.h"
 
 #include "Utilities/rXml.h"
 #include "Loader/TRP.h"
@@ -25,12 +27,9 @@
 #include <functional>
 #include <shared_mutex>
 #include "util/asm.hpp"
+#include "util/cctype.hpp"
 
 LOG_CHANNEL(sceNpTrophy);
-
-TrophyNotificationBase::~TrophyNotificationBase()
-{
-}
 
 struct trophy_context_t
 {
@@ -254,7 +253,7 @@ void fmt_class_string<SceNpCommunicationId>::format(std::string& out, u64 arg)
 	const auto& id = get_object(arg);
 
 	const u8 term = id.data[9];
-	fmt::append(out, "{ data='%s', term='%s' (0x%x), num=%d, dummy=%d }", id.data, std::isprint(term) ? fmt::format("%c", term) : "", term, id.num, id.dummy);
+	fmt::append(out, "{ data='%s', term='%s' (0x%x), num=%d, dummy=%d }", id.data, utils::isprint(term) ? fmt::format("%c", term) : "", term, id.num, id.dummy);
 }
 
 // Helpers
@@ -277,9 +276,11 @@ static void show_trophy_notification(const trophy_context_t* ctxt, s32 trophyId)
 		sceNpTrophy.error("Failed to get info for trophy dialog. Error code 0x%x", +ret);
 	}
 
-	if (auto trophy_notification_dialog = Emu.GetCallbacks().get_trophy_notification_dialog())
+	if (auto manager = g_fxo->try_get<rsx::overlays::display_manager>())
 	{
-		trophy_notification_dialog->ShowTrophyNotification(details, trophy_icon_data);
+		// Allow adding more than one trophy notification. The notification class manages scheduling
+		auto popup = std::make_shared<rsx::overlays::trophy_notification>();
+		manager->add(popup, false)->show(details, trophy_icon_data);
 	}
 }
 
@@ -513,6 +514,7 @@ error_code sceNpTrophyCreateContext(vm::ptr<u32> context, vm::cptr<SceNpCommunic
 	*context = idm::last_id();
 
 	// set current trophy name for trophy list overlay
+	if (!ctxt->read_only)
 	{
 		current_trophy_name& current_id = g_fxo->get<current_trophy_name>();
 		std::lock_guard lock(current_id.mtx);
@@ -1223,10 +1225,14 @@ error_code sceNpTrophyGetTrophyUnlockState(u32 context, u32 handle, vm::ptr<SceN
 
 	ensure(tropusr);
 
-	const u32 count_ = tropusr->GetTrophiesCount();
+	u32 count_ = tropusr->GetTrophiesCount();
 	*count = count_;
+
 	if (count_ > 128)
-		sceNpTrophy.error("sceNpTrophyGetTrophyUnlockState: More than 128 trophies detected!");
+	{
+		sceNpTrophy.error("sceNpTrophyGetTrophyUnlockState: More than 128 trophies detected! (count=%d)", count_);
+		count_ = 128;
+	}
 
 	// Needs hw testing
 	*flags = {};
