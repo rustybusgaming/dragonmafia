@@ -1457,9 +1457,11 @@ void cell_audio_thread::mix(float* out_buffer, s32 offset)
 		}
 		else if (!port.num_channels)
 		{
-			for (u32 out = 0, in = 0; out < out_buffer_sz; out += out_channels, in++)
+			for (u32 f = 0, out = 0, in = 0; out < out_buffer_sz; f++, out += out_channels, in++)
 			{
 				step_volume(port);
+
+				const float m = port.level * master_volume[f];
 
 				const float sample = buf[in] * m;
 				out_buffer[out + 0] += sample;
